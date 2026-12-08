@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A personal page about snow sports, mountain days, and winter adventures.">
+    <title>Chasing the Snow | Taft Erickson</title>
+    <link rel="stylesheet" href="../css/fromscratch.css">
+</head>
+<body>
+    <div class="page-shell" id="top">
+        <header class="hero">
+            <p class="eyebrow">Winter field notes</p>
+            <h1>Chasing the Snow</h1>
+            <p class="hero-copy">A little page about snow sports, mountain air, and making the most of a day outside.</p>
+            <nav class="page-nav" aria-label="Page navigation">
+                <a href="#why-snow">Why snow sports</a>
+                <a href="#field-guide">A snow day</a>
+                <a href="#watch">Watch</a>
+                <a href="#tableau">Explore data</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="intro-grid" id="why-snow" aria-labelledby="why-heading">
+                <div class="content-card intro-card">
+                    <p class="eyebrow">Outside is the best place to reset</p>
+                    <h2 id="why-heading">The pull of the mountains</h2>
+                    <p>Snow sports bring together fresh air, movement, and the fun of exploring somewhere new. Whether it is a day on the slopes or just taking in a winter view, being outside with friends makes the experience memorable.</p>
+                    <a class="text-link" href="#field-guide">See my snow-day checklist <span aria-hidden="true">&darr;</span></a>
+                </div>
+                <figure class="photo-card">
+                    <img src="https://images.unsplash.com/photo-1491002052546-bf38f186af56?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+                         alt="A quiet winter landscape covered in snow"
+                         loading="lazy">
+                    <figcaption>Winter scenery from <a href="https://unsplash.com/" target="_blank" rel="noopener noreferrer">Unsplash</a>.</figcaption>
+                </figure>
+            </section>
+
+            <section class="content-card guide-card" id="field-guide" aria-labelledby="guide-heading">
+                <p class="eyebrow">A simple plan</p>
+                <h2 id="guide-heading">Build a better snow day</h2>
+                <p>A little preparation leaves more time to enjoy the mountain.</p>
+                <ol class="snow-day-list">
+                    <li>
+                        <strong>Pack the essentials.</strong>
+                        <ul>
+                            <li>Warm layers and dry socks</li>
+                            <li>Helmet, goggles, and gloves</li>
+                            <li>Water and a snack for the day</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check the mountain report</strong> and plan around the weather.</li>
+                    <li><strong>Take breaks, look around,</strong> and enjoy being outside with friends.</li>
+                </ol>
+            </section>
+
+            <section class="content-card media-card" id="watch" aria-labelledby="watch-heading">
+                <p class="eyebrow">A little mountain inspiration</p>
+                <h2 id="watch-heading">Watch a freeride ski film</h2>
+                <p>This embedded video is hosted by YouTube and needs an internet connection to play.</p>
+                <div class="video-frame">
+                    <iframe
+                        src="https://www.youtube-nocookie.com/embed/0oU7unOud9c?rel=0"
+                        title="Lamprob, a freeride ski movie across Georgia"
+                        loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </section>
+
+            <section class="content-card tableau-card" id="tableau" aria-labelledby="tableau-heading">
+                <p class="eyebrow">Interactive data</p>
+                <h2 id="tableau-heading">Explore storm paths</h2>
+                <p>Use the controls in this Tableau Public visualization to explore historical storm data. The live chart is hosted by Tableau.</p>
+                <div class="tableau-frame">
+                    <iframe
+                        src="https://public.tableau.com/views/RegionalSampleWorkbook/Storms?:showVizHome=no&amp;:embed=true&amp;:toolbar=yes"
+                        title="Interactive Tableau visualization of storm paths"
+                        loading="lazy">
+                    </iframe>
+                </div>
+                <p class="chart-link"><a class="text-link" href="https://public.tableau.com/views/RegionalSampleWorkbook/Storms" target="_blank" rel="noopener noreferrer">Open the visualization on Tableau Public</a></p>
+            </section>
+        </main>
+
+        <footer class="page-footer">
+            <p>Thanks for stopping by.</p>
+            <div class="footer-links">
+                <a href="../index.html">Back to my resume</a>
+                <a href="../about.html">About</a>
+                <a href="webapp.html">Play Tic-Tac-Toe</a>
+                <a href="#top">Back to top</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe</title>
+    <style>
+        :root {
+            --baby-blue: #89CFF0;
+            --navy: #1f3557;
+            --white: #ffffff;
+            --gold: #f4c95d;
+        }
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--navy);
+            background: var(--baby-blue);
+        }
+        .game {
+            width: min(92vw, 520px);
+            text-align: center;
+        }
+        h1 {
+            margin: 0 0 14px;
+            color: var(--white);
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            text-shadow: 2px 3px 0 rgba(31, 53, 87, 0.25);
+        }
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .score {
+            padding: 10px 6px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.78);
+            box-shadow: 0 5px 14px rgba(31, 53, 87, 0.12);
+        }
+        .score strong {
+            display: block;
+            font-size: 1.5rem;
+        }
+        #status {
+            min-height: 28px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: min(80vw, 390px);
+            aspect-ratio: 1;
+            margin: 0 auto;
+        }
+        .cell {
+            border: 0;
+            border-radius: 16px;
+            background: var(--white);
+            color: var(--navy);
+            font-size: clamp(3rem, 15vw, 5.5rem);
+            font-weight: bold;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 7px 16px rgba(31, 53, 87, 0.16);
+            transition: transform 0.12s ease, background 0.12s ease;
+        }
+        .cell:hover:empty {
+            background: #f5fbff;
+            transform: translateY(-2px);
+        }
+        .cell:disabled { cursor: default; opacity: 1; }
+        .cell.winner { background: var(--gold); }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        button.action {
+            border: 0;
+            border-radius: 999px;
+            padding: 11px 18px;
+            background: var(--navy);
+            color: var(--white);
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button.action:hover { background: #2b4a7c; }
+        .back-link {
+            display: inline-block;
+            margin-top: 14px;
+            color: var(--navy);
+            font-weight: bold;
+        }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(31, 53, 87, 0.62);
+            z-index: 10;
+        }
+        .overlay.hidden { display: none; }
+        .dialog {
+            width: min(90vw, 380px);
+            border-radius: 18px;
+            padding: 28px 20px;
+            background: var(--white);
+            box-shadow: 0 16px 40px rgba(31, 53, 87, 0.28);
+        }
+        .dialog h2 { margin-top: 0; }
+        .choice-row {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+        }
+        .choice {
+            width: 90px;
+            border: 0;
+            border-radius: 14px;
+            padding: 12px;
+            background: var(--baby-blue);
+            color: var(--navy);
+            font-size: 2.2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .choice:hover { background: #addaf4; }
+    </style>
+</head>
+<body>
+    <main class="game">
+        <h1>Tic-Tac-Toe</h1>
+        <div class="scoreboard" aria-label="Scoreboard">
+            <div class="score"><span>You (<span id="player-label">-</span>)</span><strong id="player-score">0</strong></div>
+            <div class="score"><span>Draws</span><strong id="draw-score">0</strong></div>
+            <div class="score"><span>Computer (<span id="computer-label">-</span>)</span><strong id="computer-score">0</strong></div>
+        </div>
+        <p id="status" aria-live="polite">Choose X or O to begin</p>
+        <div class="board" id="board" aria-label="Tic-tac-toe board"></div>
+        <div class="controls">
+            <button class="action" id="new-round" type="button">New Round</button>
+            <button class="action" id="change-mark" type="button">Change Mark</button>
+            <button class="action" id="reset-score" type="button">Reset Score</button>
+        </div>
+        <a class="back-link" href="fromscratch.html">Back to From Scratch</a>
+    </main>
+
+    <div class="overlay" id="mark-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <div class="dialog">
+            <h2 id="dialog-title">Choose X or O</h2>
+            <div class="choice-row">
+                <button class="choice" type="button" data-mark="X">X</button>
+                <button class="choice" type="button" data-mark="O">O</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const boardElement = document.getElementById("board");
+        const statusElement = document.getElementById("status");
+        const playerLabel = document.getElementById("player-label");
+        const computerLabel = document.getElementById("computer-label");
+        const playerScoreElement = document.getElementById("player-score");
+        const computerScoreElement = document.getElementById("computer-score");
+        const drawScoreElement = document.getElementById("draw-score");
+        const markDialog = document.getElementById("mark-dialog");
+
+        let playerMark = null;
+        let computerMark = null;
+        let board = Array(9).fill("");
+        let gameOver = true;
+        let playerTurn = false;
+        let playerScore = 0;
+        let computerScore = 0;
+        let drawScore = 0;
+
+        const winningLines = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement("button");
+            cell.className = "cell";
+            cell.type = "button";
+            cell.dataset.index = i;
+            cell.setAttribute("aria-label", `Cell ${i + 1}`);
+            cell.addEventListener("click", () => playMove(i));
+            boardElement.appendChild(cell);
+        }
+
+        document.querySelectorAll(".choice").forEach(button => {
+            button.addEventListener("click", () => chooseMark(button.dataset.mark));
+        });
+        document.getElementById("new-round").addEventListener("click", startRound);
+        document.getElementById("change-mark").addEventListener("click", () => {
+            markDialog.classList.remove("hidden");
+        });
+        document.getElementById("reset-score").addEventListener("click", () => {
+            playerScore = 0;
+            computerScore = 0;
+            drawScore = 0;
+            updateScoreboard();
+            startRound();
+        });
+
+        function chooseMark(mark) {
+            playerMark = mark;
+            computerMark = mark === "X" ? "O" : "X";
+            playerLabel.textContent = playerMark;
+            computerLabel.textContent = computerMark;
+            markDialog.classList.add("hidden");
+            startRound();
+        }
+
+        function startRound() {
+            if (!playerMark) {
+                markDialog.classList.remove("hidden");
+                return;
+            }
+            board = Array(9).fill("");
+            gameOver = false;
+            playerTurn = playerMark === "X";
+            document.querySelectorAll(".cell").forEach(cell => {
+                cell.textContent = "";
+                cell.disabled = false;
+                cell.classList.remove("winner");
+            });
+            if (playerTurn) {
+                statusElement.textContent = `Your turn (${playerMark})`;
+            } else {
+                statusElement.textContent = `Computer turn (${computerMark})`;
+                window.setTimeout(computerMove, 450);
+            }
+        }
+
+        function playMove(index) {
+            if (gameOver || !playerTurn || board[index]) return;
+            makeMove(index, playerMark);
+            if (checkGameOver(playerMark, "You")) return;
+            playerTurn = false;
+            statusElement.textContent = `Computer turn (${computerMark})`;
+            window.setTimeout(computerMove, 450);
+        }
+
+        function computerMove() {
+            if (gameOver || playerTurn) return;
+            const index = findBestMove();
+            if (index !== null) {
+                makeMove(index, computerMark);
+                if (checkGameOver(computerMark, "Computer")) return;
+            }
+            playerTurn = true;
+            statusElement.textContent = `Your turn (${playerMark})`;
+        }
+
+        function makeMove(index, mark) {
+            board[index] = mark;
+            const cell = boardElement.querySelector(`[data-index="${index}"]`);
+            cell.textContent = mark;
+            cell.disabled = true;
+        }
+
+        function findBestMove() {
+            for (let i = 0; i < 9; i++) {
+                if (!board[i]) {
+                    board[i] = computerMark;
+                    if (getWinningLine(computerMark)) {
+                        board[i] = "";
+                        return i;
+                    }
+                    board[i] = "";
+                }
+            }
+            for (let i = 0; i < 9; i++) {
+                if (!board[i]) {
+                    board[i] = playerMark;
+                    if (getWinningLine(playerMark)) {
+                        board[i] = "";
+                        return i;
+                    }
+                    board[i] = "";
+                }
+            }
+            if (!board[4]) return 4;
+            const openCorners = [0, 2, 6, 8].filter(index => !board[index]);
+            if (openCorners.length) {
+                return openCorners[Math.floor(Math.random() * openCorners.length)];
+            }
+            const openSpaces = board.map((value, index) => value ? null : index).filter(value => value !== null);
+            return openSpaces.length ? openSpaces[Math.floor(Math.random() * openSpaces.length)] : null;
+        }
+
+        function getWinningLine(mark) {
+            return winningLines.find(line => line.every(index => board[index] === mark)) || null;
+        }
+
+        function checkGameOver(mark, winnerName) {
+            const winningLine = getWinningLine(mark);
+            if (winningLine) {
+                gameOver = true;
+                winningLine.forEach(index => {
+                    boardElement.querySelector(`[data-index="${index}"]`).classList.add("winner");
+                });
+                if (winnerName === "You") {
+                    playerScore++;
+                    statusElement.textContent = `You win! (${mark})`;
+                } else {
+                    computerScore++;
+                    statusElement.textContent = `Computer wins! (${mark})`;
+                }
+                updateScoreboard();
+                disableBoard();
+                return true;
+            }
+            if (board.every(Boolean)) {
+                gameOver = true;
+                drawScore++;
+                statusElement.textContent = "It's a draw!";
+                updateScoreboard();
+                disableBoard();
+                return true;
+            }
+            return false;
+        }
+
+        function disableBoard() {
+            document.querySelectorAll(".cell").forEach(cell => {
+                cell.disabled = true;
+            });
+        }
+        function updateScoreboard() {
+            playerScoreElement.textContent = playerScore;
+            computerScoreElement.textContent = computerScore;
+            drawScoreElement.textContent = drawScore;
+        }
+    </script>
+</body>
+</html>
